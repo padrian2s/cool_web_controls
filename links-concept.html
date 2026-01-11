@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collective Brain</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fafaf9;
+      color: #57534e;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* SVG container - fixed position behind content */
+    .connections-svg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .connection-path {
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+      opacity: 0.35;
+    }
+
+    .connection-path.highlighted {
+      opacity: 0.5;
+      stroke-width: 5;
+    }
+
+    /* Navigation */
+    nav {
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    nav a {
+      color: #78716c;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+    }
+
+    /* Main Content */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px 120px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 600;
+      color: #44403c;
+      margin-bottom: 16px;
+    }
+
+    .trail-intro {
+      font-size: 15px;
+      color: #78716c;
+      margin-bottom: 48px;
+      line-height: 1.7;
+    }
+
+    /* Trail of excerpts */
+    .trail {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Single excerpt */
+    .excerpt {
+      display: grid;
+      grid-template-columns: 85px 1fr;
+      gap: 24px;
+      align-items: start;
+      padding: 32px 0;
+      border-bottom: 1px solid #e7e5e4;
+      position: relative;
+    }
+
+    .excerpt:first-child {
+      padding-top: 0;
+    }
+
+    .excerpt:last-child {
+      border-bottom: none;
+    }
+
+    /* Book - Realistic 3D Hardcover */
+    .book-cover {
+      position: relative;
+      width: 65px;
+      height: 90px;
+      margin-left: 15px;
+      perspective: 800px;
+    }
+
+    .book-cover-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform: rotateY(-20deg) rotateX(5deg) rotateZ(-2deg);
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease;
+    }
+
+    .book-cover:hover .book-cover-inner {
+      transform: rotateY(-12deg) rotateX(3deg) rotateZ(-1deg);
+    }
+
+    /* Front Cover */
+    .book-front {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #3a4a5c;
+      border-radius: 0 3px 3px 0;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      font-size: 7px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.3;
+      box-shadow:
+        4px 4px 12px rgba(0,0,0,0.25),
+        inset -1px 0 0 rgba(255,255,255,0.05);
+      transform: translateZ(8px);
+    }
+
+    /* Spine - visible left edge */
+    .book-spine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 16px;
+      height: 100%;
+      background: linear-gradient(90deg, #252f3a 0%, #3a4a5c 100%);
+      transform: rotateY(-90deg) translateX(-8px);
+      transform-origin: right center;
+      border-radius: 3px 0 0 3px;
+    }
+
+    /* Pages - right edge with paper lines */
+    .book-pages {
+      position: absolute;
+      right: -8px;
+      top: 3px;
+      width: 16px;
+      height: calc(100% - 6px);
+      background:
+        linear-gradient(90deg, #d4d4d0 0%, #f5f5f0 30%, #fafaf5 100%);
+      border-radius: 0 2px 2px 0;
+      transform: translateZ(0px);
+      box-shadow:
+        inset 0 1px 0 rgba(0,0,0,0.05),
+        inset 0 -1px 0 rgba(0,0,0,0.05);
+    }
+
+    /* Paper texture lines */
+    .book-pages::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      right: 2px;
+      bottom: 2px;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 1px,
+        rgba(0,0,0,0.03) 1px,
+        rgba(0,0,0,0.03) 2px
+      );
+    }
+
+    /* Back Cover */
+    .book-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #2d3a48;
+      border-radius: 3px 0 0 3px;
+      transform: translateZ(-8px);
+    }
+
+    /* Top edge of pages */
+    .book-top {
+      position: absolute;
+      top: -6px;
+      left: 16px;
+      right: -8px;
+      height: 16px;
+      background: linear-gradient(180deg, #fafaf5 0%, #e8e8e3 100%);
+      transform: rotateX(90deg);
+      transform-origin: bottom center;
+      border-radius: 0 2px 0 0;
+    }
+
+    /* Bottom edge of pages */
+    .book-bottom {
+      position: absolute;
+      bottom: -6px;
+      left: 16px;
+      right: -8px;
+      height: 16px;
+      background: linear-gradient(0deg, #fafaf5 0%, #e8e8e3 100%);
+      transform: rotateX(-90deg);
+      transform-origin: top center;
+      border-radius: 0 0 2px 0;
+    }
+
+    /* Quote Content */
+    .quote-content {
+      padding-top: 4px;
+    }
+
+    .quote-text {
+      font-size: 16px;
+      color: #44403c;
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+
+    .quote-source {
+      font-size: 13px;
+      color: #a8a29e;
+    }
+
+    .quote-source .book-title {
+      color: #78716c;
+    }
+
+    /* LINKED WORDS - Subtle warm tone */
+    .link-word {
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.76, 0, 0.24, 1);
+      text-decoration: none;
+      color: #92400e;
+      font-weight: 500;
+      position: relative;
+      display: inline-block;
+    }
+
+    .link-word:hover {
+      background: #fde68a;
+      box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.5);
+    }
+
+    .link-word.active {
+      background: #fde68a;
+      box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.5);
+    }
+
+    /* Target word - Subtle cool tone */
+    .target-word {
+      background: #d1fae5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #065f46;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    .target-word.highlighted {
+      background: #a7f3d0;
+      box-shadow: 0 0 0 2px rgba(167, 243, 208, 0.5);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      border-top: 1px solid #e7e5e4;
+      font-size: 13px;
+      color: #a8a29e;
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG overlay for bezier lines -->
+  <svg class="connections-svg" id="connectionsSvg">
+    <defs>
+      <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:#fde68a" />
+        <stop offset="100%" style="stop-color:#a7f3d0" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <nav>
+    <a href="#">trails</a>
+    <div class="nav-links">
+      <a href="#">books</a>
+      <a href="#">what is this?</a>
+    </div>
+  </nav>
+
+  <main>
+    <h1>Collective Brain</h1>
+    <p class="trail-intro">Hover over the yellow labels to see bezier connections to the green labels below.</p>
+
+    <div class="trail" id="trail">
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">The Knowledge</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"If our society collapsed tomorrow, how much of it could you <span class="link-word" data-target="target-1">rebuild</span>? Most of us are clueless about the fundamental principles on which our world operates."</p>
+          <p class="quote-source">from <span class="book-title">The Knowledge</span> by Lewis Dartnell</p>
+        </div>
+      </article>
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">The Rational Optimist</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"Human achievement is based on <span class="target-word" id="target-1">collective intelligence</span>—the knowledge embedded in societies is far greater than what any individual possesses. When <span class="link-word" data-target="target-2">population falls</span>, knowledge gets lost."</p>
+          <p class="quote-source">from <span class="book-title">The Rational Optimist</span> by Matt Ridley</p>
+        </div>
+      </article>
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">Guns, Germs, and Steel</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"Tasmania's <span class="target-word" id="target-2">population of 4,000</span> was too small to maintain the technologies their ancestors brought. They <span class="link-word" data-target="target-3">lost the ability</span> to make bone tools, cold-weather clothing, and even fire."</p>
+          <p class="quote-source">from <span class="book-title">Guns, Germs, and Steel</span> by Jared Diamond</p>
+        </div>
+      </article>
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">The Origin of Wealth</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"Much knowledge is <span class="target-word" id="target-3">tacit</span>—it can only be transmitted through demonstration, practice, and apprenticeship. It <span class="link-word" data-target="target-4">cannot be written down</span> or codified."</p>
+          <p class="quote-source">from <span class="book-title">The Origin of Wealth</span> by Eric Beinhocker</p>
+        </div>
+      </article>
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">Seeing Like a State</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"Mētis—practical knowledge—<span class="target-word" id="target-4">cannot be taught through theory</span>. It emerges from <span class="link-word" data-target="target-5">experience</span> and defies systematic capture."</p>
+          <p class="quote-source">from <span class="book-title">Seeing Like a State</span> by James C. Scott</p>
+        </div>
+      </article>
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">The Dream Machine</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"Licklider understood that the computer could become a medium for <span class="target-word" id="target-5">human collaboration</span>, amplifying collective intelligence across <span class="link-word" data-target="target-6">time and space</span>."</p>
+          <p class="quote-source">from <span class="book-title">The Dream Machine</span> by M. Mitchell Waldrop</p>
+        </div>
+      </article>
+
+      <article class="excerpt">
+        <div class="book-cover">
+          <div class="book-cover-inner">
+            <div class="book-back"></div>
+            <div class="book-spine"></div>
+            <div class="book-pages"></div>
+            <div class="book-top"></div>
+            <div class="book-bottom"></div>
+            <div class="book-front">The Information</div>
+          </div>
+        </div>
+        <div class="quote-content">
+          <p class="quote-text">"We are all connected now, part of a global nervous system. Knowledge flows through <span class="target-word" id="target-6">networks</span>, transformed by each node it touches."</p>
+          <p class="quote-source">from <span class="book-title">The Information</span> by James Gleick</p>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    A trail of connected ideas across 7 books
+  </footer>
+
+  <script>
+    const svg = document.getElementById('connectionsSvg');
+    const linkWords = document.querySelectorAll('.link-word');
+
+    function drawConnections() {
+      // Clear existing
+      svg.querySelectorAll('path').forEach(p => p.remove());
+
+      linkWords.forEach(link => {
+        const targetId = link.dataset.target;
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        // Get bounding rects (viewport coordinates)
+        const linkRect = link.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+
+        // Start from bottom center of yellow label
+        const startX = linkRect.left + linkRect.width / 2;
+        const startY = linkRect.bottom;
+
+        // End at top center of green label
+        const endX = targetRect.left + targetRect.width / 2;
+        const endY = targetRect.top;
+
+        // Calculate control points for smooth bezier
+        const deltaY = endY - startY;
+        const controlOffset = Math.min(deltaY * 0.4, 80);
+
+        // Create cubic bezier path
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d = `M ${startX} ${startY}
+                   C ${startX} ${startY + controlOffset},
+                     ${endX} ${endY - controlOffset},
+                     ${endX} ${endY}`;
+
+        path.setAttribute('d', d);
+        path.setAttribute('stroke', 'url(#grad1)');
+        path.classList.add('connection-path');
+        path.dataset.source = link.dataset.target;
+        svg.appendChild(path);
+      });
+    }
+
+    // Highlight on hover
+    linkWords.forEach(link => {
+      link.addEventListener('mouseenter', () => {
+        link.classList.add('active');
+        const targetId = link.dataset.target;
+        const target = document.getElementById(targetId);
+        const path = svg.querySelector(`[data-source="${targetId}"]`);
+
+        if (target) target.classList.add('highlighted');
+        if (path) path.classList.add('highlighted');
+      });
+
+      link.addEventListener('mouseleave', () => {
+        link.classList.remove('active');
+        const targetId = link.dataset.target;
+        const target = document.getElementById(targetId);
+        const path = svg.querySelector(`[data-source="${targetId}"]`);
+
+        if (target) target.classList.remove('highlighted');
+        if (path) path.classList.remove('highlighted');
+      });
+
+      link.addEventListener('click', () => {
+        const target = document.getElementById(link.dataset.target);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+
+    // Draw and redraw
+    drawConnections();
+    window.addEventListener('resize', drawConnections);
+    window.addEventListener('scroll', drawConnections);
+  </script>
+</body>
+</html>
