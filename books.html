@@ -50,6 +50,18 @@
     .intro {
       text-align: center;
       margin-bottom: 5rem;
+      animation: introFade 1s ease-out backwards;
+    }
+
+    @keyframes introFade {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .intro h1 {
@@ -92,12 +104,12 @@
     .book-container {
       perspective: 1200px;
       margin-bottom: 2rem;
-      cursor: grab;
       user-select: none;
       position: relative;
+      cursor: grab;
     }
 
-    .book-container:active, .book-container.dragging {
+    .book-container.dragging {
       cursor: grabbing;
     }
 
@@ -108,6 +120,22 @@
       transform-style: preserve-3d;
       transform: rotateY(-25deg) rotateX(8deg);
       transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: bookIntro 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .book-card:nth-child(1) .book { animation-delay: 0.1s; }
+    .book-card:nth-child(2) .book { animation-delay: 0.25s; }
+    .book-card:nth-child(3) .book { animation-delay: 0.4s; }
+
+    @keyframes bookIntro {
+      0% {
+        transform: rotateY(-90deg) rotateX(30deg) translateY(60px) scale(0.8);
+        opacity: 0;
+      }
+      100% {
+        transform: rotateY(-25deg) rotateX(8deg) translateY(0) scale(1);
+        opacity: 1;
+      }
     }
 
     .book.no-transition {
@@ -737,6 +765,22 @@
       background: radial-gradient(ellipse at center, rgba(0,0,0,0.3) 0%, transparent 70%);
       margin-top: 2rem;
       filter: blur(5px);
+      animation: shadowIntro 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .book-card:nth-child(1) .book-shadow { animation-delay: 0.1s; }
+    .book-card:nth-child(2) .book-shadow { animation-delay: 0.25s; }
+    .book-card:nth-child(3) .book-shadow { animation-delay: 0.4s; }
+
+    @keyframes shadowIntro {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
     }
 
     .drag-hint {
@@ -750,6 +794,22 @@
     .book-info {
       text-align: center;
       max-width: 280px;
+      animation: infoIntro 0.8s ease-out backwards;
+    }
+
+    .book-card:nth-child(1) .book-info { animation-delay: 0.4s; }
+    .book-card:nth-child(2) .book-info { animation-delay: 0.55s; }
+    .book-card:nth-child(3) .book-info { animation-delay: 0.7s; }
+
+    @keyframes infoIntro {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .book-info h4 {
@@ -779,28 +839,6 @@
       text-transform: uppercase;
       letter-spacing: 0.1em;
     }
-
-    .reset-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(255,255,255,0.9);
-      border: 1px solid rgba(0,0,0,0.1);
-      border-radius: 50%;
-      width: 26px;
-      height: 26px;
-      cursor: pointer;
-      opacity: 0;
-      transition: opacity 0.2s, background 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-    }
-
-    .book-container:hover .reset-btn { opacity: 0.7; }
-    .reset-btn:hover { opacity: 1 !important; background: #fff; }
-    .reset-btn svg { width: 12px; height: 12px; fill: #555; }
 
     footer {
       text-align: center;
@@ -842,9 +880,6 @@
       <!-- Book 1: Cloth-bound -->
       <article class="book-card book-1">
         <div class="book-container" data-book="1">
-          <button class="reset-btn" title="Reset view">
-            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-          </button>
           <div class="book">
             <div class="book-cover">
               <!-- 3D box faces -->
@@ -882,15 +917,12 @@
           <p class="description">A deep exploration of how groundbreaking ideas emerge from the intersection of creativity and systematic thinking.</p>
           <p class="binding-type">Cloth-bound</p>
         </div>
-        <p class="drag-hint">Drag to rotate</p>
+        <p class="drag-hint">Hover or drag to explore</p>
       </article>
 
       <!-- Book 2: Leather-bound -->
       <article class="book-card book-2">
         <div class="book-container" data-book="2">
-          <button class="reset-btn" title="Reset view">
-            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-          </button>
           <div class="book">
             <div class="book-cover">
               <!-- 3D box faces -->
@@ -928,15 +960,12 @@
           <p class="description">How entrepreneurs and engineers are solving humanity's greatest challenges through technology and determination.</p>
           <p class="binding-type">Leather-bound</p>
         </div>
-        <p class="drag-hint">Drag to rotate</p>
+        <p class="drag-hint">Hover or drag to explore</p>
       </article>
 
       <!-- Book 3: Paper-wrapped with dust jacket -->
       <article class="book-card book-3">
         <div class="book-container" data-book="3">
-          <button class="reset-btn" title="Reset view">
-            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-          </button>
           <div class="book">
             <div class="book-cover">
               <!-- 3D box faces -->
@@ -974,7 +1003,7 @@
           <p class="description">Strategies for sustainable growth and the patience required to build lasting institutions.</p>
           <p class="binding-type">Dust Jacket</p>
         </div>
-        <p class="drag-hint">Drag to rotate</p>
+        <p class="drag-hint">Hover or drag to explore</p>
       </article>
     </section>
   </main>
@@ -989,39 +1018,52 @@
 
       containers.forEach(container => {
         const book = container.querySelector('.book');
-        const resetBtn = container.querySelector('.reset-btn');
+        const defaultRotateX = 8;
+        const defaultRotateY = -25;
 
         let isDragging = false;
         let startX, startY;
-        let rotateX = 8;
-        let rotateY = -25;
-        const defaultRotateX = 8;
-        const defaultRotateY = -25;
+        let rotateX = defaultRotateX;
+        let rotateY = defaultRotateY;
 
         const updateTransform = () => {
           book.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
         };
 
+        const onMouseMove = (e) => {
+          if (isDragging) {
+            // Free rotation when dragging
+            const deltaX = e.clientX - startX;
+            const deltaY = e.clientY - startY;
+            rotateY += deltaX * 0.5;
+            rotateX -= deltaY * 0.3;
+            updateTransform();
+            startX = e.clientX;
+            startY = e.clientY;
+          } else {
+            // Hover effect
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const hoverRotateY = defaultRotateY + (e.clientX - centerX) * 0.15;
+            const hoverRotateX = defaultRotateX - (e.clientY - centerY) * 0.1;
+            book.style.transform = `rotateX(${hoverRotateX}deg) rotateY(${hoverRotateY}deg)`;
+          }
+        };
+
         const onMouseDown = (e) => {
-          if (e.target === resetBtn || resetBtn.contains(e.target)) return;
           isDragging = true;
           container.classList.add('dragging');
           book.classList.add('no-transition');
           startX = e.clientX;
           startY = e.clientY;
+          // Get current rotation from hover
+          const rect = container.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          rotateY = defaultRotateY + (e.clientX - centerX) * 0.15;
+          rotateX = defaultRotateX - (e.clientY - centerY) * 0.1;
           e.preventDefault();
-        };
-
-        const onMouseMove = (e) => {
-          if (!isDragging) return;
-          const deltaX = e.clientX - startX;
-          const deltaY = e.clientY - startY;
-          rotateY += deltaX * 0.5;
-          rotateX -= deltaY * 0.3;
-          rotateX = Math.max(-60, Math.min(60, rotateX));
-          updateTransform();
-          startX = e.clientX;
-          startY = e.clientY;
         };
 
         const onMouseUp = () => {
@@ -1029,15 +1071,37 @@
           isDragging = false;
           container.classList.remove('dragging');
           book.classList.remove('no-transition');
+          // Reset to default
+          rotateX = defaultRotateX;
+          rotateY = defaultRotateY;
+          updateTransform();
         };
 
+        const onMouseLeave = () => {
+          if (!isDragging) {
+            book.classList.remove('no-transition');
+            book.style.transform = `rotateX(${defaultRotateX}deg) rotateY(${defaultRotateY}deg)`;
+          }
+        };
+
+        const onMouseEnter = () => {
+          if (!isDragging) {
+            book.classList.add('no-transition');
+          }
+        };
+
+        // Touch support
         const onTouchStart = (e) => {
-          if (e.target === resetBtn || resetBtn.contains(e.target)) return;
           isDragging = true;
           container.classList.add('dragging');
           book.classList.add('no-transition');
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
+          const rect = container.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          rotateY = defaultRotateY + (startX - centerX) * 0.15;
+          rotateX = defaultRotateX - (startY - centerY) * 0.1;
         };
 
         const onTouchMove = (e) => {
@@ -1046,7 +1110,6 @@
           const deltaY = e.touches[0].clientY - startY;
           rotateY += deltaX * 0.5;
           rotateX -= deltaY * 0.3;
-          rotateX = Math.max(-60, Math.min(60, rotateX));
           updateTransform();
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
@@ -1054,23 +1117,21 @@
         };
 
         const onTouchEnd = () => {
+          if (!isDragging) return;
           isDragging = false;
           container.classList.remove('dragging');
           book.classList.remove('no-transition');
-        };
-
-        resetBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
           rotateX = defaultRotateX;
           rotateY = defaultRotateY;
-          book.classList.remove('no-transition');
           updateTransform();
-        });
+        };
 
+        container.addEventListener('mouseenter', onMouseEnter);
+        container.addEventListener('mousemove', onMouseMove);
+        container.addEventListener('mouseleave', onMouseLeave);
         container.addEventListener('mousedown', onMouseDown);
-        document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);
-        container.addEventListener('touchstart', onTouchStart, { passive: false });
+        container.addEventListener('touchstart', onTouchStart, { passive: true });
         container.addEventListener('touchmove', onTouchMove, { passive: false });
         container.addEventListener('touchend', onTouchEnd);
       });
